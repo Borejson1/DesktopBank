@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane prefHeight="700.0" prefWidth="900.0" style="-fx-background-color: #f4f5f7; -fx-font-family: 'Segoe UI', Arial, sans-serif;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.desktopbankapp.desktopbank.RegisterController">
+    <children>
+        <VBox alignment="TOP_LEFT" layoutX="260.0" layoutY="50.0" prefWidth="380.0" spacing="15.0" style="-fx-background-color: white; -fx-padding: 30; -fx-background-radius: 6; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.08), 10, 0, 0, 2);" AnchorPane.leftAnchor="260.0" AnchorPane.topAnchor="50.0">
+            <children>
+                <Label style="-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #1a1a1a;" text="Utwórz konto" />
+
+                <VBox spacing="2.0" style="-fx-background-color: #ffffff; -fx-border-color: #0b3a75; -fx-border-width: 1.5; -fx-border-radius: 4; -fx-background-radius: 4; -fx-padding: 4 12 2 12;">
+                    <children>
+                        <Label style="-fx-font-size: 10px; -fx-text-fill: #9ca3af;" text="Imię" />
+                        <TextField fx:id="firstNameField" style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 2 0 4 0; -fx-font-size: 13px; -fx-text-fill: #111827;" />
+                    </children>
+                </VBox>
+
+                <VBox spacing="2.0" style="-fx-background-color: #ffffff; -fx-border-color: #0b3a75; -fx-border-width: 1.5; -fx-border-radius: 4; -fx-background-radius: 4; -fx-padding: 4 12 2 12;">
+                    <children>
+                        <Label style="-fx-font-size: 10px; -fx-text-fill: #9ca3af;" text="Nazwisko" />
+                        <TextField fx:id="lastNameField" style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 2 0 4 0; -fx-font-size: 13px; -fx-text-fill: #111827;" />
+                    </children>
+                </VBox>
+
+                <VBox spacing="2.0" style="-fx-background-color: #ffffff; -fx-border-color: #0b3a75; -fx-border-width: 1.5; -fx-border-radius: 4; -fx-background-radius: 4; -fx-padding: 4 12 2 12;">
+                    <children>
+                        <Label style="-fx-font-size: 10px; -fx-text-fill: #9ca3af;" text="Login / Nazwa użytkownika" />
+                        <TextField fx:id="usernameField" style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 2 0 4 0; -fx-font-size: 13px; -fx-text-fill: #111827;" />
+                    </children>
+                </VBox>
+
+                <VBox spacing="2.0" style="-fx-background-color: #ffffff; -fx-border-color: #0b3a75; -fx-border-width: 1.5; -fx-border-radius: 4; -fx-background-radius: 4; -fx-padding: 4 12 2 12;">
+                    <children>
+                        <Label style="-fx-font-size: 10px; -fx-text-fill: #9ca3af;" text="Hasło" />
+                        <StackPane alignment="CENTER_LEFT">
+                            <PasswordField fx:id="passwordField" style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 2 0 4 0; -fx-font-size: 13px; -fx-text-fill: #111827;" />
+                            <TextField fx:id="visiblePasswordField" visible="false" managed="false" style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 2 0 4 0; -fx-font-size: 13px; -fx-text-fill: #111827;" />
+                        </StackPane>
+                    </children>
+                </VBox>
+
+                <VBox spacing="2.0" style="-fx-background-color: #ffffff; -fx-border-color: #0b3a75; -fx-border-width: 1.5; -fx-border-radius: 4; -fx-background-radius: 4; -fx-padding: 4 12 2 12;">
+                    <children>
+                        <Label style="-fx-font-size: 10px; -fx-text-fill: #9ca3af;" text="Powtórz hasło" />
+                        <StackPane alignment="CENTER_LEFT">
+                            <PasswordField fx:id="confirmPasswordField" style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 2 0 4 0; -fx-font-size: 13px; -fx-text-fill: #111827;" />
+                            <TextField fx:id="visibleConfirmField" visible="false" managed="false" style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 2 0 4 0; -fx-font-size: 13px; -fx-text-fill: #111827;" />
+                        </StackPane>
+                    </children>
+                </VBox>
+
+                <CheckBox fx:id="showPasswordCheckBox" text="Pokaż hasło" onAction="#handleShowPassword" style="-fx-font-size: 12px; -fx-text-fill: #4b5563;" />
+
+                <Label fx:id="statusLabel" style="-fx-font-size: 12px;" wrapText="true" />
+
+                <VBox spacing="10.0">
+                    <children>
+                        <Button maxWidth="Infinity" prefHeight="38.0" style="-fx-background-color: #0b3a75; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 13px; -fx-background-radius: 4; -fx-cursor: hand;" text="Zarejestruj się" onAction="#handleRegister" />
+                        <Button maxWidth="Infinity" prefHeight="38.0" style="-fx-background-color: transparent; -fx-border-color: #0b3a75; -fx-border-radius: 4; -fx-text-fill: #0b3a75; -fx-font-size: 13px; -fx-font-weight: bold; -fx-cursor: hand;" text="Powrót do logowania" onAction="#handleBack" />
+                    </children>
+                </VBox>
+            </children>
+        </VBox>
+    </children>
+</AnchorPane>

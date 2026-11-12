@@ -1,0 +1,21 @@
+.root {
+    -fx-background-color: #e6e6e6;
+}
+
+.text-field {
+    -fx-background-color: white;
+    -fx-border-color: gray;
+    -fx-border-width: 1px;
+}
+
+.button-deposit {
+    -fx-background-color: lightgreen;
+    -fx-border-color: darkgreen;
+    -fx-font-weight: bold;
+}
+
+.button-withdraw {
+    -fx-background-color: lightcoral;
+    -fx-border-color: darkred;
+    -fx-font-weight: bold;
+}
