@@ -19,6 +19,8 @@ import java.sql.SQLException;
 
 public class RegisterController {
 
+    private static final String DB_URL = "jdbc:sqlite:bank.db";
+
     @FXML private TextField firstNameField;
     @FXML private TextField lastNameField;
     @FXML private TextField usernameField;
@@ -80,10 +82,9 @@ public class RegisterController {
 
         String clientNumber = String.valueOf((int)(Math.random() * 90000000) + 10000000);
 
-        String url = "jdbc:sqlite:C:/Users/Admin/Desktop/DesktopBank-master/DesktopBank-master/bank.db";
         String sql = "INSERT INTO users (client_number, username, first_name, last_name, password_hash, is_active) VALUES (?, ?, ?, ?, ?, 1)";
 
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setString(1, clientNumber);

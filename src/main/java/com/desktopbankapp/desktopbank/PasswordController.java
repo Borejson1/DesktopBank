@@ -89,7 +89,7 @@ public class PasswordController {
     }
 
     private boolean validatePassword(String identifier, String password) {
-        String url = "jdbc:sqlite:C:/Users/Admin/Desktop/DesktopBank-master/DesktopBank-master/bank.db";
+        String url = MainApp.DB_URL;
         String sql = "SELECT id FROM users WHERE (client_number = ? OR username = ?) AND password_hash = ?";
 
         try (Connection conn = DriverManager.getConnection(url);

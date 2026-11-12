@@ -77,7 +77,7 @@ public class LoginController {
     }
 
     private boolean checkUserExists(String identifier) {
-        String url = "jdbc:sqlite:C:/Users/Admin/Desktop/DesktopBank-master/DesktopBank-master/bank.db";
+        String url = MainApp.DB_URL;
         String sql = "SELECT id FROM users WHERE (client_number = ? OR username = ?) AND is_active = 1";
 
         try (Connection conn = DriverManager.getConnection(url);
