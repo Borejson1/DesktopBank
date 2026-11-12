@@ -4,29 +4,62 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.VBox?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
 
-<VBox alignment="CENTER" spacing="15.0"
-      xmlns="http://javafx.com/javafx"
-      xmlns:fx="http://javafx.com/fxml"
-      fx:controller="com.desktopbankapp.desktopbank.DashboardController"
-      stylesheets="@style.css"
-      prefHeight="400.0" prefWidth="600.0">
+<VBox alignment="TOP_CENTER" prefHeight="650.0" prefWidth="950.0" spacing="25.0"
+      style="-fx-background-color: #f4f6f9;"
+      xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.desktopbankapp.desktopbank.DashboardController">
 
     <padding>
-        <Insets top="20" right="20" bottom="20" left="20"/>
+        <Insets bottom="40.0" left="40.0" right="40.0" top="30.0" />
     </padding>
 
-    <Label text="Panel Finansowy" style="-fx-font-size: 20px; -fx-font-weight: bold;" />
-
-    <TextField fx:id="amountField" promptText="Wpisz kwotę" maxWidth="250.0" />
-
-    <HBox alignment="CENTER" spacing="10.0">
-        <Button text="Wpłać" onAction="#handleDeposit" prefWidth="100.0" styleClass="button-deposit" />
-        <Button text="Wypłać" onAction="#handleWithdraw" prefWidth="100.0" styleClass="button-withdraw" />
+    <HBox alignment="CENTER_LEFT" maxWidth="540.0" spacing="15.0"
+          style="-fx-background-color: white; -fx-background-radius: 12; -fx-padding: 18 25 18 25; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.06), 12, 0, 0, 4);">
+        <VBox spacing="3.0">
+            <Label text="Zalogowano jako" style="-fx-text-fill: #7a869a; -fx-font-size: 12px;" />
+            <Label fx:id="userFullNameLabel" text="Jan Kowalski" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #172b4d;" />
+            <Label fx:id="usernameLabel" text="@jankowalski" style="-fx-text-fill: #003574; -fx-font-size: 13px; -fx-font-weight: bold;" />
+        </VBox>
+        <Region HBox.hgrow="ALWAYS" />
+        <Button onAction="#handleLogout" text="Wyloguj się"
+                style="-fx-background-color: white; -fx-border-color: #dfe1e6; -fx-border-radius: 6; -fx-background-radius: 6; -fx-text-fill: #42526e; -fx-font-weight: bold; -fx-padding: 8 16 8 16; -fx-cursor: hand;" />
     </HBox>
 
-    <Label fx:id="statusLabel" text="" />
+    <VBox maxWidth="540.0" spacing="8.0"
+          style="-fx-background-color: #003574; -fx-background-radius: 12; -fx-padding: 25 30 25 30; -fx-effect: dropshadow(three-pass-box, rgba(0,53,116,0.25), 15, 0, 0, 6);">
+        <Label text="Dostępne środki" style="-fx-text-fill: #b3d4ff; -fx-font-size: 13px;" />
+        <Label fx:id="balanceLabel" text="0,00 PLN" style="-fx-text-fill: white; -fx-font-size: 34px; -fx-font-weight: bold;" />
+        <HBox spacing="8.0" alignment="CENTER_LEFT">
+            <Label text="Nr konta:" style="-fx-text-fill: #85b8ff; -fx-font-size: 12px;" />
+            <Label fx:id="accountNumberLabel" text="PL00 0000 0000 0000 0000 0000 0000" style="-fx-text-fill: #e6f0ff; -fx-font-size: 12px; -fx-font-family: 'Consolas', monospace;" />
+        </HBox>
+    </VBox>
+
+    <VBox alignment="CENTER_LEFT" maxWidth="540.0" spacing="18.0"
+          style="-fx-background-color: white; -fx-background-radius: 12; -fx-padding: 30; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.06), 12, 0, 0, 4);">
+
+        <Label text="Szybka operacja gotówkowa" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #172b4d;" />
+
+        <VBox spacing="6.0">
+            <Label text="Kwota operacji (PLN)" style="-fx-text-fill: #5e6c84; -fx-font-size: 12px; -fx-font-weight: bold;" />
+            <TextField fx:id="amountField" prefHeight="42.0" promptText="Np. 150.00"
+                       style="-fx-background-color: white; -fx-border-color: #c1c7d0; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 14px; -fx-padding: 0 12 0 12;" />
+        </VBox>
+
+        <HBox spacing="15.0">
+            <Button maxWidth="Infinity" onAction="#handleDeposit" prefHeight="42.0" text="Wpłać środki" HBox.hgrow="ALWAYS"
+                    style="-fx-background-color: #003574; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 6; -fx-cursor: hand;" />
+
+            <Button maxWidth="Infinity" onAction="#handleWithdraw" prefHeight="42.0" text="Wypłać środki" HBox.hgrow="ALWAYS"
+                    style="-fx-background-color: white; -fx-border-color: #003574; -fx-border-width: 1.5; -fx-text-fill: #003574; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 6; -fx-border-radius: 6; -fx-cursor: hand;" />
+        </HBox>
+
+        <Label fx:id="statusLabel" text="" wrapText="true" style="-fx-font-size: 13px; -fx-font-weight: bold;" />
+    </VBox>
 
 </VBox>

@@ -1,39 +1,101 @@
 package com.desktopbankapp.desktopbank;
 
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-import java.sql.*;
+import javafx.stage.Stage;
+
+import java.io.IOException;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 
 public class DashboardController {
 
-    @FXML
-    private TextField amountField;
+    @FXML private Label userFullNameLabel;
+    @FXML private Label usernameLabel;
+    @FXML private Label balanceLabel;
+    @FXML private Label accountNumberLabel;
+    @FXML private TextField amountField;
+    @FXML private Label statusLabel;
 
-    @FXML
-    private Label statusLabel;
+    private int currentUserId = -1;
+    private int currentAccountId = -1;
 
-    private String currentIdentifier;
+    public void setUserId(int userId) {
+        this.currentUserId = userId;
+        loadUserDataAndAccount();
+    }
 
-    public void initUser(String identifier) {
-        this.currentIdentifier = identifier;
+    private void loadUserDataAndAccount() {
+        String sql = "SELECT u.username, u.first_name, u.last_name, a.id AS account_id, a.account_number, a.balance, a.currency " +
+                "FROM users u " +
+                "LEFT JOIN accounts a ON u.id = a.user_id " +
+                "WHERE u.id = ? LIMIT 1";
+
+        try (Connection conn = DriverManager.getConnection(MainApp.DB_URL);
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, currentUserId);
+            ResultSet rs = pstmt.executeQuery();
+
+            if (rs.next()) {
+                String fullName = rs.getString("first_name") + " " + rs.getString("last_name");
+                String username = rs.getString("username");
+
+                userFullNameLabel.setText(fullName);
+                usernameLabel.setText("@" + username);
+
+                this.currentAccountId = rs.getInt("account_id");
+                if (!rs.wasNull() && currentAccountId > 0) {
+                    double balance = rs.getDouble("balance");
+                    String currency = rs.getString("currency");
+                    String accNum = rs.getString("account_number");
+
+                    balanceLabel.setText(String.format("%.2f %s", balance, currency));
+                    accountNumberLabel.setText(formatIban(accNum));
+                } else {
+                    balanceLabel.setText("Brak rachunku");
+                    accountNumberLabel.setText("-");
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            showStatus("Błąd podczas wczytywania danych: " + e.getMessage(), false);
+        }
+    }
+
+    private String formatIban(String iban) {
+        if (iban == null || iban.length() < 10) return iban;
+        return iban.replaceAll("(.{4})", "$1 ").trim();
     }
 
     @FXML
     private void handleDeposit() {
-        processTransaction(true); // true = wpłata
+        processTransaction(true);
     }
 
     @FXML
     private void handleWithdraw() {
-        processTransaction(false); // false = wypłata
+        processTransaction(false);
     }
 
     private void processTransaction(boolean isDeposit) {
-        String amountText = amountField.getText().trim();
+        String amountText = amountField.getText().trim().replace(",", ".");
 
         if (amountText.isEmpty()) {
-            statusLabel.setText("Wpisz kwotę.");
+            showStatus("Proszę wpisać kwotę operacji.", false);
+            return;
+        }
+
+        if (currentAccountId <= 0) {
+            showStatus("Błąd: Nie znaleziono aktywnego rachunku bankowego.", false);
             return;
         }
 
@@ -41,55 +103,98 @@ public class DashboardController {
             double amount = Double.parseDouble(amountText);
 
             if (amount <= 0) {
-                statusLabel.setText("Kwota musi być większa od 0.");
+                showStatus("Kwota musi być większa od 0.", false);
                 return;
             }
 
             double finalAmount = isDeposit ? amount : -amount;
+            String txType;
+            String txTitle;
 
-            String url = "jdbc:sqlite:C:/Users/Admin/Desktop/DesktopBank-master/DesktopBank-master/bank.db";
+            if (isDeposit) {
+                txType = "DEPOSIT";
+                txTitle = "Wpłata własna w aplikacji";
+            }
+            else {
+                txType = "WITHDRAWAL";
+                txTitle = "Wypłata środków w aplikacji";
+            }
 
-            String getUserIdSql = "SELECT id FROM users WHERE username = ? OR client_number = ?";
+            String checkBalanceSql = "SELECT balance FROM accounts WHERE id = ?";
+            String updateBalanceSql = "UPDATE accounts SET balance = balance + ? WHERE id = ?";
+            String insertTxSql = "INSERT INTO transactions (account_id, amount, type, title) VALUES (?, ?, ?, ?)";
 
-            String insertTxSql = "INSERT INTO transactions (user_id, amount) VALUES (?, ?)";
+            try (Connection conn = DriverManager.getConnection(MainApp.DB_URL)) {
+                conn.setAutoCommit(false);
 
-            try (Connection conn = DriverManager.getConnection(url)) {
-
-                int userId = -1;
-                try (PreparedStatement pstmtUser = conn.prepareStatement(getUserIdSql)) {
-
-                    String identifierToUse = (currentIdentifier != null && !currentIdentifier.isEmpty()) ? currentIdentifier : "admin";
-
-                    pstmtUser.setString(1, identifierToUse);
-                    pstmtUser.setString(2, identifierToUse);
-                    ResultSet rs = pstmtUser.executeQuery();
-
-                    if (rs.next()) {
-                        userId = rs.getInt("id");
+                try {
+                    if (!isDeposit) {
+                        try (PreparedStatement checkStmt = conn.prepareStatement(checkBalanceSql)) {
+                            checkStmt.setInt(1, currentAccountId);
+                            ResultSet rs = checkStmt.executeQuery();
+                            if (rs.next()) {
+                                double currentBalance = rs.getDouble("balance");
+                                if (currentBalance < amount) {
+                                    showStatus("Brak wystarczających środków na koncie!", false);
+                                    conn.rollback();
+                                    return;
+                                }
+                            }
+                        }
                     }
-                }
 
-                if (userId == -1) {
-                    statusLabel.setText("Błąd: Nie znaleziono użytkownika.");
-                    return;
-                }
+                    try (PreparedStatement updateStmt = conn.prepareStatement(updateBalanceSql)) {
+                        updateStmt.setDouble(1, finalAmount);
+                        updateStmt.setInt(2, currentAccountId);
+                        updateStmt.executeUpdate();
+                    }
 
-                try (PreparedStatement pstmtTx = conn.prepareStatement(insertTxSql)) {
-                    pstmtTx.setInt(1, userId);
-                    pstmtTx.setDouble(2, finalAmount);
-                    pstmtTx.executeUpdate();
+                    try (PreparedStatement insertStmt = conn.prepareStatement(insertTxSql)) {
+                        insertStmt.setInt(1, currentAccountId);
+                        insertStmt.setDouble(2, finalAmount);
+                        insertStmt.setString(3, txType);
+                        insertStmt.setString(4, txTitle);
+                        insertStmt.executeUpdate();
+                    }
 
-                    statusLabel.setText(isDeposit ? "Pomyślnie wpłacono środki!" : "Pomyślnie wypłacono środki!");
+                    conn.commit();
+
+                    showStatus(isDeposit ? "Pomyślnie wpłacono środki!" : "Pomyślnie wypłacono środki!", true);
                     amountField.clear();
+                    loadUserDataAndAccount();
+
+                }
+                catch (SQLException e) {
+                    conn.rollback();
+                    throw e;
                 }
 
-            } catch (SQLException e) {
+            }
+            catch (SQLException e) {
                 e.printStackTrace();
-                statusLabel.setText("Błąd bazy danych: " + e.getMessage());
+                showStatus("Błąd bazy danych: " + e.getMessage(), false);
             }
 
         } catch (NumberFormatException e) {
-            statusLabel.setText("Wpisz poprawną liczbę.");
+            showStatus("Wpisz poprawną kwotę liczbową (np. 100 lub 50.50).", false);
+        }
+    }
+
+    private void showStatus(String message, boolean isSuccess) {
+        statusLabel.setStyle(isSuccess ? "-fx-text-fill: #00875a; -fx-font-weight: bold;" : "-fx-text-fill: #de350b; -fx-font-weight: bold;");
+        statusLabel.setText(message);
+    }
+
+    @FXML
+    private void handleLogout(ActionEvent event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("login-view.fxml"));
+            Parent root = loader.load();
+            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+            stage.getScene().setRoot(root);
+        }
+        catch (IOException e) {
+            e.printStackTrace();
         }
     }
 }

@@ -15,11 +15,12 @@ import java.io.IOException;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.Random;
 
 public class RegisterController {
-
-    private static final String DB_URL = "jdbc:sqlite:bank.db";
 
     @FXML private TextField firstNameField;
     @FXML private TextField lastNameField;
@@ -81,35 +82,68 @@ public class RegisterController {
         }
 
         String clientNumber = String.valueOf((int)(Math.random() * 90000000) + 10000000);
+        String accountNumber = generateAccountNumber();
 
-        String sql = "INSERT INTO users (client_number, username, first_name, last_name, password_hash, is_active) VALUES (?, ?, ?, ?, ?, 1)";
+        String insertUserSql = "INSERT INTO users (client_number, username, first_name, last_name, password_hash, is_active) VALUES (?, ?, ?, ?, ?, 1)";
+        String insertAccountSql = "INSERT INTO accounts (user_id, account_number, balance, currency) VALUES (?, ?, 0.0, 'PLN')";
 
-        try (Connection conn = DriverManager.getConnection(DB_URL);
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+        try (Connection conn = DriverManager.getConnection(MainApp.DB_URL)) {
+            conn.setAutoCommit(false);
 
-            pstmt.setString(1, clientNumber);
-            pstmt.setString(2, username);
-            pstmt.setString(3, firstName);
-            pstmt.setString(4, lastName);
-            pstmt.setString(5, password);
-            pstmt.executeUpdate();
+            try (PreparedStatement userStmt = conn.prepareStatement(insertUserSql, Statement.RETURN_GENERATED_KEYS);
+                 PreparedStatement accountStmt = conn.prepareStatement(insertAccountSql)) {
 
-            statusLabel.setStyle("-fx-text-fill: green;");
-            statusLabel.setText("Konto utworzone! Twój numer klienta: " + clientNumber);
+                userStmt.setString(1, clientNumber);
+                userStmt.setString(2, username);
+                userStmt.setString(3, firstName);
+                userStmt.setString(4, lastName);
+                userStmt.setString(5, password);
+                userStmt.executeUpdate();
 
-            firstNameField.clear();
-            lastNameField.clear();
-            usernameField.clear();
-            passwordField.clear();
-            visiblePasswordField.clear();
-            confirmPasswordField.clear();
-            visibleConfirmField.clear();
+                int newUserId = -1;
+                try (ResultSet generatedKeys = userStmt.getGeneratedKeys()) {
+                    if (generatedKeys.next()) {
+                        newUserId = generatedKeys.getInt(1);
+                    } else {
+                        throw new SQLException("Nie udało się pobrać ID użytkownika.");
+                    }
+                }
 
+                accountStmt.setInt(1, newUserId);
+                accountStmt.setString(2, accountNumber);
+                accountStmt.executeUpdate();
+
+                conn.commit();
+
+                statusLabel.setStyle("-fx-text-fill: green;");
+                statusLabel.setText("Konto utworzone! Twój numer klienta: " + clientNumber);
+
+                firstNameField.clear();
+                lastNameField.clear();
+                usernameField.clear();
+                passwordField.clear();
+                visiblePasswordField.clear();
+                confirmPasswordField.clear();
+                visibleConfirmField.clear();
+
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
         } catch (SQLException e) {
             e.printStackTrace();
             statusLabel.setStyle("-fx-text-fill: red;");
             statusLabel.setText("Błąd: Taki login może być już zajęty.");
         }
+    }
+
+    private String generateAccountNumber() {
+        Random random = new Random();
+        StringBuilder sb = new StringBuilder("PL");
+        for (int i = 0; i < 26; i++) {
+            sb.append(random.nextInt(10));
+        }
+        return sb.toString();
     }
 
     @FXML

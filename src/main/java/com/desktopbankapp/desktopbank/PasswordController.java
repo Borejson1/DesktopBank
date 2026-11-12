@@ -49,7 +49,6 @@ public class PasswordController {
 
     private void handleBackAction(ActionEvent event) {
         try {
-
             FXMLLoader loader = new FXMLLoader(getClass().getResource("login-view.fxml"));
             Parent root = loader.load();
 
@@ -70,11 +69,16 @@ public class PasswordController {
             return;
         }
 
-        if (validatePassword(identifier, password)) {
-            try {
+        int userId = authenticateUser(identifier, password);
 
+        if (userId != -1) {
+            try {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("dashboard.fxml"));
                 Parent root = loader.load();
+
+                // Przekazanie ID zalogowanego użytkownika do DashboardController
+                DashboardController dashboardController = loader.getController();
+                dashboardController.setUserId(userId);
 
                 Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
                 stage.getScene().setRoot(root);
@@ -88,11 +92,10 @@ public class PasswordController {
         }
     }
 
-    private boolean validatePassword(String identifier, String password) {
-        String url = MainApp.DB_URL;
-        String sql = "SELECT id FROM users WHERE (client_number = ? OR username = ?) AND password_hash = ?";
+    private int authenticateUser(String identifier, String password) {
+        String sql = "SELECT id FROM users WHERE (client_number = ? OR username = ?) AND password_hash = ? AND is_active = 1";
 
-        try (Connection conn = DriverManager.getConnection(url);
+        try (Connection conn = DriverManager.getConnection(MainApp.DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setString(1, identifier);
@@ -100,12 +103,14 @@ public class PasswordController {
             pstmt.setString(3, password);
             ResultSet rs = pstmt.executeQuery();
 
-            return rs.next();
-
+            if (rs.next()) {
+                return rs.getInt("id");
+            }
+            return -1;
         } catch (SQLException e) {
             e.printStackTrace();
             errorMessageLabel.setText("Błąd bazy danych.");
-            return false;
+            return -1;
         }
     }
 }
