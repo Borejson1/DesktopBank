@@ -4,6 +4,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
@@ -24,30 +25,40 @@
         <Insets bottom="30.0" left="25.0" right="35.0" top="30.0" />
     </padding>
 
-    <VBox minWidth="220.0" prefWidth="220.0" spacing="8.0"
-          style="-fx-background-color: white; -fx-background-radius: 12; -fx-padding: 18; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.06), 12, 0, 0, 4);">
-        <Label text="Menu" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #172b4d;" />
+    <VBox minWidth="260.0" prefWidth="260.0" spacing="12.0"
+          style="-fx-background-color: white; -fx-background-radius: 12; -fx-padding: 20; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.06), 12, 0, 0, 4);">
 
-        <Button maxWidth="Infinity" onAction="#toggleTransfersMenu" prefHeight="40.0" text="Przelewy"
-                style="-fx-background-color: #003574; -fx-text-fill: white; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 6; -fx-alignment: CENTER_LEFT; -fx-padding: 0 14 0 14; -fx-cursor: hand;" />
+        <Label text="Menu" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #172b4d;" />
 
-        <VBox fx:id="transferSubMenuBox" managed="false" spacing="6.0" visible="false">
+        <VBox spacing="6.0">
             <padding>
-                <Insets left="10.0" top="2.0" />
+                <Insets top="8.0" />
             </padding>
-            <Button maxWidth="Infinity" onAction="#showCashCard" prefHeight="36.0" text="Szybka operacja gotówkowa"
-                    style="-fx-background-color: #f4f6f9; -fx-text-fill: #172b4d; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: 6; -fx-alignment: CENTER_LEFT; -fx-padding: 0 12 0 12; -fx-cursor: hand;" />
-            <Button maxWidth="Infinity" onAction="#showTransferCard" prefHeight="36.0" text="Przelew na konto"
+            <Label text="PRZELEWY" style="-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #7a869a; -fx-padding: 0 0 2 4;" />
+
+            <Button fx:id="cashMenuBtn" maxWidth="Infinity" onAction="#showCashCard" prefHeight="38.0" text="Szybka operacja gotówkowa"
+                    style="-fx-background-color: #003574; -fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: 6; -fx-alignment: CENTER_LEFT; -fx-padding: 0 12 0 12; -fx-cursor: hand;" />
+
+            <Button fx:id="transferMenuBtn" maxWidth="Infinity" onAction="#showTransferCard" prefHeight="38.0" text="Przelew na konto"
                     style="-fx-background-color: #f4f6f9; -fx-text-fill: #172b4d; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: 6; -fx-alignment: CENTER_LEFT; -fx-padding: 0 12 0 12; -fx-cursor: hand;" />
         </VBox>
 
-        <Button maxWidth="Infinity" onAction="#showHistoryCard" prefHeight="38.0" text="Historia transakcji"
-                style="-fx-background-color: #f4f6f9; -fx-text-fill: #172b4d; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: 6; -fx-alignment: CENTER_LEFT; -fx-padding: 0 12 0 12; -fx-cursor: hand;" />
+        <Separator style="-fx-opacity: 0.6;" />
+
+        <VBox spacing="6.0">
+            <Label text="KONTO" style="-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #7a869a; -fx-padding: 0 0 2 4;" />
+
+            <Button fx:id="historyMenuBtn" maxWidth="Infinity" onAction="#showHistoryCard" prefHeight="38.0" text="Historia transakcji"
+                    style="-fx-background-color: #f4f6f9; -fx-text-fill: #172b4d; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: 6; -fx-alignment: CENTER_LEFT; -fx-padding: 0 12 0 12; -fx-cursor: hand;" />
+
+            <Button fx:id="settingsMenuBtn" maxWidth="Infinity" onAction="#showSettingsCard" prefHeight="38.0" text="Ustawienia"
+                    style="-fx-background-color: #f4f6f9; -fx-text-fill: #172b4d; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: 6; -fx-alignment: CENTER_LEFT; -fx-padding: 0 12 0 12; -fx-cursor: hand;" />
+        </VBox>
     </VBox>
 
     <VBox alignment="TOP_CENTER" spacing="22.0" HBox.hgrow="ALWAYS">
 
-        <HBox alignment="CENTER_LEFT" maxWidth="540.0" spacing="15.0"
+        <HBox fx:id="userHeaderCard" alignment="CENTER_LEFT" maxWidth="540.0" spacing="15.0"
               style="-fx-background-color: white; -fx-background-radius: 12; -fx-padding: 18 25 18 25; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.06), 12, 0, 0, 4);">
             <VBox spacing="3.0">
                 <Label text="Zalogowano jako" style="-fx-text-fill: #7a869a; -fx-font-size: 12px;" />
@@ -59,7 +70,7 @@
                     style="-fx-background-color: white; -fx-border-color: #dfe1e6; -fx-border-radius: 6; -fx-background-radius: 6; -fx-text-fill: #42526e; -fx-font-weight: bold; -fx-padding: 8 16 8 16; -fx-cursor: hand;" />
         </HBox>
 
-        <VBox maxWidth="540.0" spacing="8.0"
+        <VBox fx:id="balanceCard" maxWidth="540.0" spacing="8.0"
               style="-fx-background-color: #003574; -fx-background-radius: 12; -fx-padding: 25 30 25 30; -fx-effect: dropshadow(three-pass-box, rgba(0,53,116,0.25), 15, 0, 0, 6);">
             <Label text="Dostępne środki" style="-fx-text-fill: #b3d4ff; -fx-font-size: 13px;" />
             <Label fx:id="balanceLabel" text="0,00 PLN" style="-fx-text-fill: white; -fx-font-size: 34px; -fx-font-weight: bold;" />
@@ -113,6 +124,8 @@
                 </columns>
             </TableView>
         </VBox>
+
+        <VBox fx:id="settingsContainer" managed="false" maxWidth="540.0" visible="false" />
 
         <Label fx:id="statusLabel" maxWidth="540.0" text="" wrapText="true"
                style="-fx-font-size: 13px; -fx-font-weight: bold;" />

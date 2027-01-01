@@ -8,11 +8,13 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
@@ -36,15 +38,28 @@ public class DashboardController {
     @FXML private TextField transferAmountField;
     @FXML private TextField transferTitleField;
 
-    @FXML private VBox transferSubMenuBox;
+    @FXML private Button cashMenuBtn;
+    @FXML private Button transferMenuBtn;
+    @FXML private Button historyMenuBtn;
+    @FXML private Button settingsMenuBtn;
+
+    @FXML private HBox userHeaderCard;
+    @FXML private VBox balanceCard;
     @FXML private VBox cashOperationCard;
     @FXML private VBox transferCard;
     @FXML private VBox historyCard;
+    @FXML private VBox settingsContainer;
 
     @FXML private TableView<TransactionItem> transactionsTable;
     @FXML private TableColumn<TransactionItem, String> typeCol;
     @FXML private TableColumn<TransactionItem, String> titleCol;
     @FXML private TableColumn<TransactionItem, String> amountCol;
+
+    private static final String ACTIVE_BTN_STYLE =
+            "-fx-background-color: #003574; -fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: 6; -fx-alignment: CENTER_LEFT; -fx-padding: 0 12 0 12; -fx-cursor: hand;";
+
+    private static final String INACTIVE_BTN_STYLE =
+            "-fx-background-color: #f4f6f9; -fx-text-fill: #172b4d; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: 6; -fx-alignment: CENTER_LEFT; -fx-padding: 0 12 0 12; -fx-cursor: hand;";
 
     private int currentUserId = -1;
     private int currentAccountId = -1;
@@ -52,6 +67,8 @@ public class DashboardController {
 
     @FXML
     private void initialize() {
+        setActiveMenuButton(cashMenuBtn);
+
         typeCol.setCellValueFactory(d -> new SimpleStringProperty(formatType(d.getValue().getType())));
         titleCol.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getTitle()));
         amountCol.setCellValueFactory(d -> new SimpleStringProperty(
@@ -103,6 +120,19 @@ public class DashboardController {
         });
     }
 
+    private void setActiveMenuButton(Button activeButton) {
+        cashMenuBtn.setStyle(INACTIVE_BTN_STYLE);
+        transferMenuBtn.setStyle(INACTIVE_BTN_STYLE);
+        historyMenuBtn.setStyle(INACTIVE_BTN_STYLE);
+        settingsMenuBtn.setStyle(INACTIVE_BTN_STYLE);
+        activeButton.setStyle(ACTIVE_BTN_STYLE);
+    }
+
+    private void setSectionVisibility(Node node, boolean visible) {
+        node.setVisible(visible);
+        node.setManaged(visible);
+    }
+
     private String formatType(String type) {
         if (type == null) return "";
         return switch (type) {
@@ -120,44 +150,63 @@ public class DashboardController {
     }
 
     @FXML
-    private void toggleTransfersMenu() {
-        boolean show = !transferSubMenuBox.isVisible();
-        transferSubMenuBox.setVisible(show);
-        transferSubMenuBox.setManaged(show);
-    }
-
-    @FXML
     private void showCashCard() {
         statusLabel.setText("");
-        cashOperationCard.setVisible(true);
-        cashOperationCard.setManaged(true);
-        transferCard.setVisible(false);
-        transferCard.setManaged(false);
-        historyCard.setVisible(false);
-        historyCard.setManaged(false);
+        setActiveMenuButton(cashMenuBtn);
+        setSectionVisibility(userHeaderCard, true);
+        setSectionVisibility(balanceCard, true);
+        setSectionVisibility(cashOperationCard, true);
+        setSectionVisibility(transferCard, false);
+        setSectionVisibility(historyCard, false);
+        setSectionVisibility(settingsContainer, false);
     }
 
     @FXML
     private void showTransferCard() {
         statusLabel.setText("");
-        cashOperationCard.setVisible(false);
-        cashOperationCard.setManaged(false);
-        transferCard.setVisible(true);
-        transferCard.setManaged(true);
-        historyCard.setVisible(false);
-        historyCard.setManaged(false);
+        setActiveMenuButton(transferMenuBtn);
+        setSectionVisibility(userHeaderCard, true);
+        setSectionVisibility(balanceCard, true);
+        setSectionVisibility(cashOperationCard, false);
+        setSectionVisibility(transferCard, true);
+        setSectionVisibility(historyCard, false);
+        setSectionVisibility(settingsContainer, false);
     }
 
     @FXML
     private void showHistoryCard() {
         statusLabel.setText("");
-        cashOperationCard.setVisible(false);
-        cashOperationCard.setManaged(false);
-        transferCard.setVisible(false);
-        transferCard.setManaged(false);
-        historyCard.setVisible(true);
-        historyCard.setManaged(true);
+        setActiveMenuButton(historyMenuBtn);
+        setSectionVisibility(userHeaderCard, true);
+        setSectionVisibility(balanceCard, true);
+        setSectionVisibility(cashOperationCard, false);
+        setSectionVisibility(transferCard, false);
+        setSectionVisibility(historyCard, true);
+        setSectionVisibility(settingsContainer, false);
         loadTransactions();
+    }
+
+    @FXML
+    private void showSettingsCard() {
+        statusLabel.setText("");
+        setActiveMenuButton(settingsMenuBtn);
+        setSectionVisibility(userHeaderCard, false);
+        setSectionVisibility(balanceCard, false);
+        setSectionVisibility(cashOperationCard, false);
+        setSectionVisibility(transferCard, false);
+        setSectionVisibility(historyCard, false);
+        setSectionVisibility(settingsContainer, true);
+
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("settings.fxml"));
+            Parent settingsView = loader.load();
+            SettingsController controller = loader.getController();
+            controller.setUserData(currentUserId, this::loadUserDataAndAccount);
+            settingsContainer.getChildren().setAll(settingsView);
+        } catch (IOException e) {
+            e.printStackTrace();
+            showStatus("Błąd ładowania ustawień: " + e.getMessage(), false);
+        }
     }
 
     private void loadTransactions() {
